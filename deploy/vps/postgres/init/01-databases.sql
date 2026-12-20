@@ -1,0 +1,13 @@
+-- One PostgreSQL server, one database per business (the architecture we agreed).
+-- The Sahara Bazaar ERP database `serp` is created automatically (POSTGRES_DB).
+--
+-- Each other business gets its OWN database on this SAME server when its app is
+-- ready. Uncomment (or add) as we bring each one online:
+--
+-- CREATE DATABASE sahara_pg;        -- Sahara Homestay / PG
+-- CREATE DATABASE sahara_hotel;     -- Hotel Sahara
+-- CREATE DATABASE sahara_fitness;   -- Fitness
+-- CREATE DATABASE sahara_books;     -- Sahara & Associates (accounting)
+-- CREATE DATABASE sahara_enviro;    -- Sahara Enviro Solutions
+--
+-- Kept separate (own database each) but on one server = one backup, one bill.

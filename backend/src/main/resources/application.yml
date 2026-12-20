@@ -1,0 +1,71 @@
+# Sahara Bazaar ERP — backend configuration
+# All secrets/hosts come from environment variables (Blueprint §12: no secrets in code).
+spring:
+  application:
+    name: sahara-bazaar-erp
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/serp}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:20}
+
+  jpa:
+    hibernate:
+      ddl-auto: none          # Flyway owns the schema; Hibernate never alters it
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC   # timestamptz stored in UTC (Blueprint §8.2)
+        format_sql: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    # schemas Flyway/our migrations create; Flyway history table lives in 'public'
+    schemas: public
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Identity provider issuer (OIDC). Set in each environment.
+          issuer-uri: ${OIDC_ISSUER_URI:http://localhost:8081/realms/sahara}
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: framework   # behind AWS ALB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /api/v1/openapi
+
+app:
+  api-base-path: /api/v1
+  # business parameters are configured in DB (never hard-coded, Blueprint §6.1)
+  timezone-display: Asia/Kolkata
+  jwt:
+    # HS256 signing secret for staff tokens — MUST be >= 32 chars. Set JWT_SECRET in prod.
+    secret: ${JWT_SECRET:sahara-bazaar-local-dev-secret-change-me-please-0001}
+    ttl-seconds: ${JWT_TTL_SECONDS:43200}   # 12 hours

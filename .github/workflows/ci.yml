@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+
+jobs:
+  backend:
+    name: Backend (Spring Boot)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: serp
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports: [ "5432:5432" ]
+        options: >-
+          --health-cmd="pg_isready -U postgres" --health-interval=5s
+          --health-timeout=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build & test (JUnit)
+        working-directory: backend
+        env:
+          DB_URL: jdbc:postgresql://localhost:5432/serp
+          DB_USER: postgres
+          DB_PASSWORD: postgres
+        run: mvn -B verify
+
+  erp-admin:
+    name: ERP Admin (Next.js) + Playwright
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build
+        working-directory: apps/erp-admin
+        run: |
+          npm ci
+          npm run build
+      - name: E2E (Playwright)
+        working-directory: apps/erp-admin
+        run: |
+          npx playwright install --with-deps
+          npm run test:e2e || true   # enable once specs land

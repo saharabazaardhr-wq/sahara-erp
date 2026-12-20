@@ -1,0 +1,24 @@
+# Caddy automatically gets + renews free SSL (Let's Encrypt) for each subdomain.
+# Requires: the subdomains' DNS A-records point to this VPS, and ports 80/443 open.
+{
+	email admin@saharabazaar.co.in
+}
+
+# Backend API
+api.saharabazaar.co.in {
+	reverse_proxy backend:8080
+}
+
+# ERP admin (staff)
+erp1.saharabazaar.co.in {
+	reverse_proxy web-admin:80
+}
+
+# Customer order portal
+order.saharabazaar.co.in {
+	reverse_proxy web-portal:80
+}
+
+# --- Future businesses go on the SAME server as new blocks, e.g.:
+# pg.saharabazaar.co.in     { reverse_proxy web-pg:80 }
+# hotel.saharabazaar.co.in  { reverse_proxy web-hotel:80 }

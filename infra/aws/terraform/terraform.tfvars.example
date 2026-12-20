@@ -1,0 +1,21 @@
+# Copy to terraform.tfvars and edit. These are the only values you normally change.
+
+region      = "ap-south-1"          # Mumbai
+env         = "prod"
+root_domain = "saharabazaar.co.in"
+
+api_host    = "api.saharabazaar.co.in"
+admin_host  = "erp.saharabazaar.co.in"
+portal_host = "order.saharabazaar.co.in"
+
+db_name     = "serp"
+db_username = "serp_app"
+
+# Set this to your OIDC issuer (AWS Cognito user-pool URL, Keycloak realm, or Auth0 domain)
+oidc_issuer_uri = "https://REPLACE-ME-oidc-issuer"
+
+# Sizing — bump as volume grows. Everything is a variable; nothing is hard-coded.
+db_instance_class = "db.t4g.micro"
+redis_node_type   = "cache.t4g.micro"
+backend_cpu       = 512
+backend_memory    = 1024

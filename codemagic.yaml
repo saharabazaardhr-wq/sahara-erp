@@ -1,0 +1,65 @@
+# Cloud build pipelines for the Sahara mobile apps (customer + delivery).
+# Runs on Codemagic's machines — builds iPhone (iOS) and Android with NO Mac of your own.
+# iOS release/publish needs an Apple Developer account + signing set in Codemagic (see apps/MOBILE-BUILD.md).
+
+workflows:
+
+  customer-android:
+    name: Customer App — Android (APK/AAB)
+    instance_type: linux_x2
+    max_build_duration: 45
+    environment:
+      flutter: stable
+    scripts:
+      - cd apps/customer-app && flutter create --org in.saharabazaar --platforms=android,ios .
+      - cd apps/customer-app && flutter pub get
+      - cd apps/customer-app && flutter build apk --release
+    artifacts:
+      - apps/customer-app/build/**/outputs/**/*.apk
+
+  customer-ios:
+    name: Customer App — iPhone (iOS)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      # To PUBLISH to the App Store, add your Apple signing here in Codemagic:
+      #   ios_signing: { distribution_type: app_store, bundle_identifier: in.saharabazaar.saharaCustomerApp }
+      #   groups: [appstore_credentials]   # holds your App Store Connect API key
+    scripts:
+      - cd apps/customer-app && flutter create --org in.saharabazaar --platforms=ios,android .
+      - cd apps/customer-app && flutter pub get
+      # --no-codesign builds without an Apple account (proves it compiles).
+      # Once signing is configured, replace with: flutter build ipa --release
+      - cd apps/customer-app && flutter build ios --release --no-codesign
+    artifacts:
+      - apps/customer-app/build/ios/iphoneos/*.app
+      - apps/customer-app/build/**/*.ipa
+
+  delivery-android:
+    name: Delivery App — Android (APK/AAB)
+    instance_type: linux_x2
+    max_build_duration: 45
+    environment:
+      flutter: stable
+    scripts:
+      - cd apps/delivery-app && flutter create --org in.saharabazaar --platforms=android,ios .
+      - cd apps/delivery-app && flutter pub get
+      - cd apps/delivery-app && flutter build apk --release
+    artifacts:
+      - apps/delivery-app/build/**/outputs/**/*.apk
+
+  delivery-ios:
+    name: Delivery App — iPhone (iOS)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      # ios_signing + App Store Connect key go here to publish (see MOBILE-BUILD.md)
+    scripts:
+      - cd apps/delivery-app && flutter create --org in.saharabazaar --platforms=ios,android .
+      - cd apps/delivery-app && flutter pub get
+      - cd apps/delivery-app && flutter build ios --release --no-codesign
+    artifacts:
+      - apps/delivery-app/build/ios/iphoneos/*.app
+      - apps/delivery-app/build/**/*.ipa
