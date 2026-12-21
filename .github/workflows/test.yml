@@ -1,0 +1,48 @@
+name: Tests (backend JUnit + frontend build)
+
+# Runs on feature branches and PRs so every module's tests run before merge.
+# Does NOT build or push images and does NOT deploy — that's deploy.yml on main.
+
+on:
+  push:
+    branches:
+      - 'feature/**'
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  backend:
+    name: Backend — mvn test (JUnit + Testcontainers)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Run tests
+        working-directory: backend
+        run: mvn -B -ntp test
+
+  frontend:
+    name: Frontend — build (+ typecheck)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: apps/erp-admin/package-lock.json
+      - name: Install
+        working-directory: apps/erp-admin
+        run: npm ci
+      - name: Build (static export)
+        working-directory: apps/erp-admin
+        env:
+          STATIC_EXPORT: '1'
+          NEXT_PUBLIC_ERP_API_URL: https://api.saharabazaar.co.in/api/v1
+        run: npm run build
