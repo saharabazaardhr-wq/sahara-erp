@@ -6,6 +6,15 @@ Versioning: MAJOR.MINOR.PATCH — batched, build only on go-ahead, **not live**.
 
 ---
 
+## v1.5.1 — 2026-12-21  (Finance module hidden from erp1)
+On request, the **FINANCE dropdown is removed from erp1 navigation** — users no longer see Finance Dashboard, Chart of Accounts, Journals, Day Book, Trial Balance, Periods, Companies, Branches, Receivables, Payables, Expenses, GST, Branch P&L, P&L or Balance Sheet in the menu.
+
+- **Frontend only**: `Shell.tsx` FINANCE group + dropdown removed.
+- **Kept intact**: all finance backend APIs, `fin.*` tables, data and Flyway migrations — nothing dropped, no data loss. Page routes still exist (just unlinked).
+- **Reversible**: restore the FINANCE block in `Shell.tsx` to bring the menu back exactly as before.
+
+---
+
 ## v1.5.0 — 2026-12-21  (Finance F1 complete — Ledger Core & Masters)
 All 7 points of Phase F1 finished.
 

@@ -47,46 +47,8 @@ const RETAIL: Group[] = [
   },
 ];
 
-// --- Finance ERP (Phases F1–F8), all under one "FINANCE" dropdown ---
-const FINANCE: Group[] = [
-  { title: 'Overview', items: [['/finance', 'Finance Dashboard', '💰']] },
-  {
-    title: 'F1 · Ledger Core & Masters',
-    items: [
-      ['/coa', 'Chart of Accounts', '📒'],
-      ['/journals', 'Journal Vouchers', '🧾'],
-      ['/day-book', 'Day Book', '📓'],
-      ['/general-ledger', 'General Ledger', '📖'],
-      ['/trial-balance', 'Trial Balance', '⚖️'],
-      ['/periods', 'Periods / Year-end', '🗓️'],
-      ['/companies', 'Companies', '🏢'],
-      ['/branches', 'Branches', '🏬'],
-    ],
-  },
-  {
-    title: 'F2–F3 · Cash & Parties',
-    items: [
-      ['/receivables', 'Accounts Receivable', '📥'],
-      ['/payables', 'Accounts Payable', '📤'],
-      ['/expenses', 'Daily Expenses', '💸'],
-    ],
-  },
-  {
-    title: 'F4–F7 · Tax & Analysis',
-    items: [
-      ['/gst', 'GST Summary', '🧮'],
-      ['/branch-pnl', 'Branch Profitability', '🏷️'],
-    ],
-  },
-  {
-    title: 'F8 · Financial Statements',
-    items: [
-      ['/pnl', 'Profit & Loss', '📈'],
-      ['/balance-sheet', 'Balance Sheet', '🏦'],
-    ],
-  },
-];
-const FINANCE_PATHS = new Set(FINANCE.flatMap((g) => g.items.map(([href]) => href)));
+// Finance ERP module is hidden from erp1 navigation (removed on request, 2026-12-21).
+// Backend, data and routes are kept intact; restore the FINANCE dropdown to re-enable.
 
 // --- HRMS side (Phases 1–8), all under one "HRMS" dropdown ---
 const HRMS: Group[] = [
@@ -225,7 +187,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const [authed, setAuthed] = useState(false);
   const [name, setName] = useState('');
   const [hrmsOpen, setHrmsOpen] = useState(true);
-  const [financeOpen, setFinanceOpen] = useState(true);
   const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -234,15 +195,12 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       setName(window.localStorage.getItem(USER_KEY) ?? 'Staff');
       const saved = window.sessionStorage.getItem('hrms_open');
       setHrmsOpen(saved === null ? true : saved === '1');
-      const savedF = window.sessionStorage.getItem('finance_open');
-      setFinanceOpen(savedF === null ? true : savedF === '1');
     }
     setReady(true);
   }, []);
 
   // keep a dropdown expanded while browsing its screens
   useEffect(() => { if (HRMS_PATHS.has(path)) setHrmsOpen(true); }, [path]);
-  useEffect(() => { if (FINANCE_PATHS.has(path)) setFinanceOpen(true); }, [path]);
 
   // remember the sidebar scroll position so navigation keeps you where you were
   useEffect(() => {
@@ -264,13 +222,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     });
   }
 
-  function toggleFinance() {
-    setFinanceOpen((o) => {
-      const n = !o;
-      if (typeof window !== 'undefined') window.sessionStorage.setItem('finance_open', n ? '1' : '0');
-      return n;
-    });
-  }
 
   function signOut() {
     clearToken();
@@ -316,28 +267,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             )}
           </div>
 
-          {/* FINANCE dropdown — Finance ERP phases F1–F8 inside */}
-          <div>
-            <button
-              type="button"
-              onClick={toggleFinance}
-              className={FINANCE_PATHS.has(path) ? 'hrms-toggle active' : 'hrms-toggle'}
-              style={{
-                width: '100%', textAlign: 'left', background: 'none', border: 'none',
-                cursor: 'pointer', font: 'inherit', color: 'inherit', padding: '10px 12px',
-                display: 'flex', alignItems: 'center', gap: 8, borderRadius: 8, marginTop: 6,
-              }}
-            >
-              <span className="i">💰</span>
-              <b style={{ flex: 1 }}>FINANCE</b>
-              <span style={{ fontSize: 11 }}>{financeOpen ? '▲' : '▼'}</span>
-            </button>
-            {financeOpen && (
-              <div style={{ paddingLeft: 8, borderLeft: '2px solid rgba(255,255,255,0.12)', marginLeft: 10 }}>
-                {FINANCE.map((g) => <NavGroup key={g.title} g={g} path={path} />)}
-              </div>
-            )}
-          </div>
+          {/* FINANCE dropdown removed from erp1 navigation (2026-12-21) — restore to re-enable. */}
         </nav>
       </aside>
       <main className="main">
