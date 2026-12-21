@@ -1,0 +1,73 @@
+# Sahara — IMAGE-BASED stack for Hostinger Docker Manager (prebuilt images from GHCR).
+# No build: sections, no bind mounts — Docker Manager compatible.
+# Named volumes persist (DB data + Caddy certs survive redeploys).
+name: sahara
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: serp
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+
+  backend:
+    image: ghcr.io/saharabazaardhr-wq/sahara-backend:latest
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/serp
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      OIDC_ISSUER_URI: ${OIDC_ISSUER_URI}
+      SERVER_PORT: "8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  web-admin:
+    image: ghcr.io/saharabazaardhr-wq/sahara-web-admin:latest
+    restart: unless-stopped
+
+  web-portal:
+    image: ghcr.io/saharabazaardhr-wq/sahara-web-portal:latest
+    restart: unless-stopped
+
+  caddy:
+    image: ghcr.io/saharabazaardhr-wq/sahara-caddy:latest
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddydata:/data
+      - caddyconfig:/config
+    depends_on:
+      - backend
+      - web-admin
+      - web-portal
+
+volumes:
+  pgdata:
+  redisdata:
+  caddydata:
+  caddyconfig:

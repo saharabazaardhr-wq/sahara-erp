@@ -1,0 +1,57 @@
+name: Build & publish images (GHCR)
+
+# Builds all app images and pushes them to GitHub Container Registry.
+# The VPS (Hostinger Docker Manager) then pulls these prebuilt images —
+# no building on the server, no SSH needed.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+env:
+  REGISTRY: ghcr.io
+  OWNER: saharabazaardhr-wq
+  API_URL: https://api.saharabazaar.co.in/api/v1
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - name: sahara-backend
+            context: backend
+            dockerfile: backend/Dockerfile
+          - name: sahara-web-admin
+            context: apps/erp-admin
+            dockerfile: apps/erp-admin/Dockerfile
+          - name: sahara-web-portal
+            context: apps/order-portal
+            dockerfile: apps/order-portal/Dockerfile
+          - name: sahara-caddy
+            context: deploy/vps
+            dockerfile: deploy/vps/caddy.Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & push ${{ matrix.name }}
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          push: true
+          build-args: |
+            NEXT_PUBLIC_ERP_API_URL=${{ env.API_URL }}
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ matrix.name }}:latest
