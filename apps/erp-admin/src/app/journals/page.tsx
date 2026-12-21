@@ -59,6 +59,15 @@ export default function JournalsPage() {
     } catch (e) { setErr((e as Error).message); }
   }
 
+  async function reverse(id: string, doc: string) {
+    setErr(''); setOk('');
+    try {
+      const r = await journalsApi.reverse(id);
+      setOk(`Reversed ${doc} → ${r.documentNo ?? ''}`);
+      load();
+    } catch (e) { setErr((e as Error).message); }
+  }
+
   return (
     <>
       <h2>Journal Vouchers</h2>
@@ -116,7 +125,7 @@ export default function JournalsPage() {
       <div className="card">
         <strong>Recent vouchers</strong>
         <table style={{ marginTop: 8 }}>
-          <thead><tr><th>Doc No</th><th>Type</th><th>Debit</th><th>Credit</th><th>Status</th></tr></thead>
+          <thead><tr><th>Doc No</th><th>Type</th><th>Debit</th><th>Credit</th><th>Status</th><th>Action</th></tr></thead>
           <tbody>
             {journals.map((j) => (
               <tr key={j.id}>
@@ -125,9 +134,12 @@ export default function JournalsPage() {
                 <td>{Number(j.totalDebit ?? 0).toLocaleString('en-IN')}</td>
                 <td>{Number(j.totalCredit ?? 0).toLocaleString('en-IN')}</td>
                 <td><span className="chip">{j.status}</span></td>
+                <td>{j.status === 'POSTED' && j.voucherType !== 'REVERSAL'
+                  ? <button className="sec" onClick={() => reverse(j.id, String(j.documentNo ?? ''))}>Reverse</button>
+                  : '—'}</td>
               </tr>
             ))}
-            {journals.length === 0 && <tr><td colSpan={5} style={{ color: 'var(--mut)' }}>No vouchers yet.</td></tr>}
+            {journals.length === 0 && <tr><td colSpan={6} style={{ color: 'var(--mut)' }}>No vouchers yet.</td></tr>}
           </tbody>
         </table>
       </div>

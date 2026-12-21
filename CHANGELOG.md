@@ -6,6 +6,26 @@ Versioning: MAJOR.MINOR.PATCH — batched, build only on go-ahead, **not live**.
 
 ---
 
+## v1.5.0 — 2026-12-21  (Finance F1 complete — Ledger Core & Masters)
+All 7 points of Phase F1 finished.
+
+Backend
+- **Journal reversal** (`POST /journals/{id}/reverse`): posts a balanced opposite entry linked to the original (reversal-based correction; original stays immutable).
+- **Period auto-link**: journals now auto-attach to the financial period covering their posting date, so period lock actually blocks posting into a LOCKED period.
+- **Stores/Branches** module (`GET/POST /stores`) for Multi-Branch.
+- `AccountResponse` now returns `parentId` (hierarchy).
+
+Frontend (all under FINANCE dropdown)
+- **Journal Vouchers**: Reverse button on posted vouchers.
+- **Periods / Year-end**: new screen — create periods, Lock / Reopen (period lock).
+- **Branches**: new screen — list/add branches (Multi-Branch).
+- **Companies**: surfaced under Finance (Multi-Company; books are company-segregated).
+- Dropdown expanded: Day Book, Periods, Companies, Branches, Daily Expenses, GST, Branch P&L added.
+
+F1 status: 1 Chart of Accounts ✅ · 2 Journal + reversal ✅ · 3 General Ledger ✅ · 4 Trial Balance ✅ · 5 Multi-Company ✅ · 6 Multi-Branch ✅ · 7 Period lock/Year-end ✅
+
+---
+
 ## v1.4.0 — 2026-12-21  (HRMS polish + zero-touch deploy pipeline)
 Deploy now runs through GHCR images + Hostinger Docker Manager — no VPS/SSH access needed. Plus HRMS gap-fills.
 

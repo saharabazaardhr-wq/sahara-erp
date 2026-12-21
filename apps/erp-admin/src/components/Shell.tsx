@@ -51,19 +51,31 @@ const RETAIL: Group[] = [
 const FINANCE: Group[] = [
   { title: 'Overview', items: [['/finance', 'Finance Dashboard', '💰']] },
   {
-    title: 'F1 · Ledger Core',
+    title: 'F1 · Ledger Core & Masters',
     items: [
       ['/coa', 'Chart of Accounts', '📒'],
       ['/journals', 'Journal Vouchers', '🧾'],
+      ['/day-book', 'Day Book', '📓'],
       ['/general-ledger', 'General Ledger', '📖'],
       ['/trial-balance', 'Trial Balance', '⚖️'],
+      ['/periods', 'Periods / Year-end', '🗓️'],
+      ['/companies', 'Companies', '🏢'],
+      ['/branches', 'Branches', '🏬'],
     ],
   },
   {
-    title: 'F2–F3 · Cash, Bank, Parties',
+    title: 'F2–F3 · Cash & Parties',
     items: [
       ['/receivables', 'Accounts Receivable', '📥'],
       ['/payables', 'Accounts Payable', '📤'],
+      ['/expenses', 'Daily Expenses', '💸'],
+    ],
+  },
+  {
+    title: 'F4–F7 · Tax & Analysis',
+    items: [
+      ['/gst', 'GST Summary', '🧮'],
+      ['/branch-pnl', 'Branch Profitability', '🏷️'],
     ],
   },
   {

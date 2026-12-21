@@ -27,10 +27,10 @@ public final class FinanceDtos {
     ) {}
 
     public record AccountResponse(UUID id, String code, String name, String accountType,
-                                  boolean postable, String currency, Integer version) {
+                                  UUID parentId, boolean postable, String currency, Integer version) {
         public static AccountResponse from(Account a) {
             return new AccountResponse(a.getId(), a.getCode(), a.getName(), a.getAccountType(),
-                    a.isPostable(), a.getCurrency(), a.getVersion());
+                    a.getParentId(), a.isPostable(), a.getCurrency(), a.getVersion());
         }
     }
 

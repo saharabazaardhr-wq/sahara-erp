@@ -61,4 +61,10 @@ public class JournalController {
     public JournalResponse post(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
         return JournalResponse.from(service.post(JwtClaims.companyId(jwt), id, JwtClaims.actorId(jwt)));
     }
+
+    @PostMapping("/{id}/reverse")
+    @PreAuthorize("hasAuthority('SCOPE_finance.post')")
+    public JournalResponse reverse(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        return JournalResponse.from(service.reverse(JwtClaims.companyId(jwt), id, JwtClaims.actorId(jwt)));
+    }
 }

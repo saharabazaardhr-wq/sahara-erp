@@ -53,8 +53,10 @@ public class JournalService {
         j.setDocumentNo(repository.nextDocumentNo(companyId));
         j.setVoucherType(req.voucherType());
         if (req.documentDate() != null) j.setDocumentDate(req.documentDate());
-        if (req.postingDate() != null) j.setPostingDate(req.postingDate());
-        j.setPeriodId(req.periodId());
+        java.time.LocalDate postDate = req.postingDate() != null ? req.postingDate() : java.time.LocalDate.now();
+        j.setPostingDate(postDate);
+        // Auto-link to the financial period covering the posting date (enables period lock).
+        j.setPeriodId(req.periodId() != null ? req.periodId() : periodFor(companyId, postDate));
         j.setNarration(req.narration());
         j.setSourceType(req.sourceType());
         j.setSourceId(req.sourceId());
@@ -95,6 +97,56 @@ public class JournalService {
                 .getSingleResult();
         em.refresh(j);
         return j;
+    }
+
+    /**
+     * Reversal-based correction (§core rule 6): posts a new balanced journal with
+     * debit/credit swapped, linked to the original. The original stays immutable.
+     */
+    @Transactional
+    public Journal reverse(UUID companyId, UUID id, UUID actorId) {
+        Journal orig = get(companyId, id);
+        if (!"POSTED".equals(orig.getStatus()))
+            throw new IllegalStateException("Only a POSTED voucher can be reversed");
+
+        Journal r = new Journal();
+        r.setCompanyId(companyId);
+        r.setDocumentNo(repository.nextDocumentNo(companyId));
+        r.setVoucherType("REVERSAL");
+        java.time.LocalDate today = java.time.LocalDate.now();
+        r.setPostingDate(today);
+        r.setPeriodId(periodFor(companyId, today));
+        r.setNarration("Reversal of " + orig.getDocumentNo()
+                + (orig.getNarration() != null ? " — " + orig.getNarration() : ""));
+        r.setSourceType("REVERSAL");
+        r.setSourceId(orig.getId());
+        r.setStatus("DRAFT");
+        r.setMakerId(actorId);
+        r.setCreatedBy(actorId);
+        r.setUpdatedBy(actorId);
+
+        int lineNo = 1;
+        for (JournalLine o : orig.getLines()) {
+            JournalLine line = new JournalLine();
+            line.setLineNo(lineNo++);
+            line.setAccountId(o.getAccountId());
+            line.setCostCenterId(o.getCostCenterId());
+            line.setDebit(nz(o.getCredit()));   // swapped
+            line.setCredit(nz(o.getDebit()));   // swapped
+            line.setSubledger(o.getSubledger());
+            line.setPartyType(o.getPartyType());
+            line.setPartyId(o.getPartyId());
+            line.setNarration("Reversal");
+            r.addLine(line);
+        }
+        Journal saved = repository.save(r);
+        em.flush();
+        em.createNativeQuery("select fin.post_journal(:id, :checker)")
+                .setParameter("id", saved.getId())
+                .setParameter("checker", actorId)
+                .getSingleResult();
+        em.refresh(saved);
+        return saved;
     }
 
     private static BigDecimal nz(BigDecimal v) { return v == null ? BigDecimal.ZERO : v; }

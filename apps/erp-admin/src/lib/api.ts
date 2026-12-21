@@ -74,6 +74,17 @@ export const journalsApi = {
   get: (id: string) => request<Row>(`/journals/${id}`),
   create: (b: Record<string, unknown>) => post('/journals', b) as Promise<Journal>,
   post: (id: string) => post(`/journals/${id}/post`, {}) as Promise<Journal>,
+  reverse: (id: string) => post(`/journals/${id}/reverse`, {}) as Promise<Journal>,
+};
+export const periodsApi = {
+  list: () => request<Row[]>(`/periods`),
+  create: (b: Record<string, unknown>) => post('/periods', b) as Promise<Row>,
+  close: (id: string) => post(`/periods/${id}/close`, {}) as Promise<Row>,
+  reopen: (id: string, reason: string) => post(`/periods/${id}/reopen`, { reason }) as Promise<Row>,
+};
+export const storesApi = {
+  list: () => request<Row[]>(`/stores`),
+  create: (b: Record<string, unknown>) => post('/stores', b) as Promise<Row>,
 };
 export const financeApi = {
   dashboard: () => request<Row>(`/finance/dashboard`),
