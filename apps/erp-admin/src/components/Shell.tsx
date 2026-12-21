@@ -50,82 +50,9 @@ const RETAIL: Group[] = [
 // Finance ERP module is hidden from erp1 navigation (removed on request, 2026-12-21).
 // Backend, data and routes are kept intact; restore the FINANCE dropdown to re-enable.
 
-// --- HRMS side (Phases 1–8), all under one "HRMS" dropdown ---
-const HRMS: Group[] = [
-  {
-    title: 'Dashboards & Letters',
-    items: [
-      ['/hr-dashboard', 'HR Dashboard', '📊'],
-      ['/hr-reports', 'HR MIS Reports', '📑'],
-      ['/letters', 'Letter Generator', '✉️'],
-    ],
-  },
-  {
-    title: 'Phase 1 · Employee & Hiring',
-    items: [
-      ['/hr', 'Employee Master', '👔'],
-      ['/recruitment', 'Recruitment', '📝'],
-      ['/joining', 'Joining & Onboarding', '🪪'],
-    ],
-  },
-  {
-    title: 'Phase 2 · Time & Attendance',
-    items: [
-      ['/attendance', 'Attendance', '🕒'],
-      ['/attendance-sheet', 'Attendance Sheet', '📋'],
-      ['/roster', 'Shift Roster', '📅'],
-      ['/leave', 'Leave', '🌴'],
-      ['/overtime', 'Overtime', '⏱'],
-    ],
-  },
-  {
-    title: 'Phase 3 · Payroll',
-    items: [
-      ['/payroll', 'Payroll & Salary', '🧮'],
-      ['/advances', 'Advances & Loans', '💵'],
-      ['/reimbursements', 'Reimbursements', '🧾'],
-    ],
-  },
-  {
-    title: 'Phase 4 · People Ops',
-    items: [
-      ['/performance', 'Performance & KPI', '📈'],
-      ['/staff-tasks', 'Tasks', '✅'],
-      ['/training', 'Training', '🎓'],
-      ['/notices', 'Notices', '📢'],
-    ],
-  },
-  {
-    title: 'Phase 5 · Compliance',
-    items: [
-      ['/disciplinary', 'Disciplinary', '⚖️'],
-      ['/grievance', 'Grievance', '🗣'],
-      ['/posh', 'POSH & Safety', '🛡'],
-      ['/compliance', 'Legal & Registers', '📋'],
-    ],
-  },
-  {
-    title: 'Phase 6 · Lifecycle',
-    items: [
-      ['/contractors', 'Contractors', '👷'],
-      ['/promotions-hr', 'Promotion & Transfer', '🔀'],
-      ['/exit', 'Exit & F&F', '🚪'],
-      ['/assets', 'Assets & Uniform', '🎽'],
-      ['/welfare', 'Welfare', '🎁'],
-    ],
-  },
-  {
-    title: 'Phase 8 · Admin & Security',
-    items: [
-      ['/users', 'Users & Roles', '🔑'],
-      ['/companies', 'Companies', '🏢'],
-      ['/audit', 'Audit Log', '🧾'],
-      ['/acceptance', 'Go-Live Checklist', '☑️'],
-    ],
-  },
-];
+// HRMS module is hidden from erp1 navigation (removed on request, 2026-12-21).
+// Backend, data and routes are kept intact; restore the HRMS dropdown to re-enable.
 
-const HRMS_PATHS = new Set(HRMS.flatMap((g) => g.items.map(([href]) => href)));
 const USER_KEY = 'sahara_erp_user';
 
 function Login({ onDone }: { onDone: (name: string) => void }) {
@@ -186,21 +113,15 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
   const [name, setName] = useState('');
-  const [hrmsOpen, setHrmsOpen] = useState(true);
   const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setAuthed(!!getToken());
     if (typeof window !== 'undefined') {
       setName(window.localStorage.getItem(USER_KEY) ?? 'Staff');
-      const saved = window.sessionStorage.getItem('hrms_open');
-      setHrmsOpen(saved === null ? true : saved === '1');
     }
     setReady(true);
   }, []);
-
-  // keep a dropdown expanded while browsing its screens
-  useEffect(() => { if (HRMS_PATHS.has(path)) setHrmsOpen(true); }, [path]);
 
   // remember the sidebar scroll position so navigation keeps you where you were
   useEffect(() => {
@@ -212,16 +133,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     const onScroll = () => window.sessionStorage.setItem('nav_scroll', String(el.scrollTop));
     el.addEventListener('scroll', onScroll, { passive: true });
     return () => el.removeEventListener('scroll', onScroll);
-  }, [ready, authed, hrmsOpen]);
-
-  function toggleHrms() {
-    setHrmsOpen((o) => {
-      const n = !o;
-      if (typeof window !== 'undefined') window.sessionStorage.setItem('hrms_open', n ? '1' : '0');
-      return n;
-    });
-  }
-
+  }, [ready, authed]);
 
   function signOut() {
     clearToken();
@@ -244,30 +156,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <nav ref={navRef}>
           {RETAIL.map((g) => <NavGroup key={g.title} g={g} path={path} />)}
 
-          {/* HRMS dropdown — all phases 1–8 inside */}
-          <div>
-            <button
-              type="button"
-              onClick={toggleHrms}
-              className={HRMS_PATHS.has(path) ? 'hrms-toggle active' : 'hrms-toggle'}
-              style={{
-                width: '100%', textAlign: 'left', background: 'none', border: 'none',
-                cursor: 'pointer', font: 'inherit', color: 'inherit', padding: '10px 12px',
-                display: 'flex', alignItems: 'center', gap: 8, borderRadius: 8, marginTop: 6,
-              }}
-            >
-              <span className="i">👥</span>
-              <b style={{ flex: 1 }}>HRMS</b>
-              <span style={{ fontSize: 11 }}>{hrmsOpen ? '▲' : '▼'}</span>
-            </button>
-            {hrmsOpen && (
-              <div style={{ paddingLeft: 8, borderLeft: '2px solid rgba(255,255,255,0.12)', marginLeft: 10 }}>
-                {HRMS.map((g) => <NavGroup key={g.title} g={g} path={path} />)}
-              </div>
-            )}
-          </div>
-
-          {/* FINANCE dropdown removed from erp1 navigation (2026-12-21) — restore to re-enable. */}
+          {/* HRMS and FINANCE dropdowns removed from erp1 navigation (2026-12-21) — restore to re-enable. */}
         </nav>
       </aside>
       <main className="main">

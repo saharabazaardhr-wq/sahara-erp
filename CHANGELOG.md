@@ -6,6 +6,16 @@ Versioning: MAJOR.MINOR.PATCH — batched, build only on go-ahead, **not live**.
 
 ---
 
+## v1.5.2 — 2026-12-21  (HRMS module hidden from erp1)
+On request, the **HRMS dropdown is removed from erp1 navigation** — HR Dashboard, MIS Reports, Letters, Employee Master, Recruitment, Joining, Attendance, Roster, Leave, Overtime, Payroll, Advances, Reimbursements, Performance, Tasks, Training, Notices, Disciplinary, Grievance, POSH, Compliance, Contractors, Promotion/Transfer, Exit, Assets, Welfare, Users, Audit and Go-Live Checklist no longer appear in the menu.
+
+- **Frontend only**: `Shell.tsx` HRMS group + dropdown removed.
+- **Kept intact**: all HR/payroll backend APIs, tables, employee/attendance/payroll data and Flyway migrations — nothing dropped, no data loss. Page routes still exist (just unlinked).
+- **Reversible**: restore the HRMS block in `Shell.tsx` to bring the menu back.
+- erp1 now shows the **Retail/Operations** menu only (Finance hidden in v1.5.1, HRMS in v1.5.2).
+
+---
+
 ## v1.5.1 — 2026-12-21  (Finance module hidden from erp1)
 On request, the **FINANCE dropdown is removed from erp1 navigation** — users no longer see Finance Dashboard, Chart of Accounts, Journals, Day Book, Trial Balance, Periods, Companies, Branches, Receivables, Payables, Expenses, GST, Branch P&L, P&L or Balance Sheet in the menu.
 
