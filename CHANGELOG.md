@@ -6,6 +6,18 @@ Versioning: MAJOR.MINOR.PATCH — batched, build only on go-ahead, **not live**.
 
 ---
 
+## v1.5.3 — 2026-12-21  (Catalogue/Stock, Sales/Customers, Operations hidden from erp1)
+On request, three more RETAIL groups are **removed from erp1 navigation**:
+- **Catalogue & Stock** — Products, Inventory, Procurement, Receiving, Suppliers
+- **Sales & Customers** — POS, Orders & Delivery, Returns, Customers, Promotions
+- **Operations** — Floor & Wastage, Maintenance
+
+- **Frontend only**: `Shell.tsx` RETAIL array trimmed. **Backend, data, routes, migrations untouched** — no data loss; pages still exist, just unlinked.
+- **Reversible**: restore the groups in the RETAIL array.
+- erp1 sidebar now shows **Dashboard + Reports (Back office)** only. (Finance hidden v1.5.1, HRMS v1.5.2.)
+
+---
+
 ## v1.5.2 — 2026-12-21  (HRMS module hidden from erp1)
 On request, the **HRMS dropdown is removed from erp1 navigation** — HR Dashboard, MIS Reports, Letters, Employee Master, Recruitment, Joining, Attendance, Roster, Leave, Overtime, Payroll, Advances, Reimbursements, Performance, Tasks, Training, Notices, Disciplinary, Grievance, POSH, Compliance, Contractors, Promotion/Transfer, Exit, Assets, Welfare, Users, Audit and Go-Live Checklist no longer appear in the menu.
 

@@ -12,33 +12,7 @@ type Group = { title: string; items: Item[] };
 // --- Retail / store side ---
 const RETAIL: Group[] = [
   { title: 'Overview', items: [['/', 'Dashboard', '◧']] },
-  {
-    title: 'Catalogue & Stock',
-    items: [
-      ['/products', 'Products', '🏷'],
-      ['/inventory', 'Inventory', '📦'],
-      ['/procurement', 'Procurement', '🚚'],
-      ['/receiving', 'Receiving', '📥'],
-      ['/suppliers', 'Suppliers', '🤝'],
-    ],
-  },
-  {
-    title: 'Sales & Customers',
-    items: [
-      ['/pos', 'POS — Sales', '🧾'],
-      ['/orders', 'Orders & Delivery', '🛒'],
-      ['/returns', 'Returns', '↩️'],
-      ['/customers', 'Customers', '👥'],
-      ['/promotions', 'Promotions', '🎟'],
-    ],
-  },
-  {
-    title: 'Operations',
-    items: [
-      ['/floor', 'Floor & Wastage', '🧹'],
-      ['/maintenance', 'Maintenance', '🔧'],
-    ],
-  },
+  // Catalogue & Stock, Sales & Customers and Operations removed from erp1 nav (2026-12-21) — restore to re-enable.
   {
     title: 'Back office',
     items: [
