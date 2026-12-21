@@ -66,6 +66,7 @@ const FINANCE: Group[] = [
   {
     title: 'F2–F3 · Cash & Parties',
     items: [
+      ['/cash', 'Cash Management', '💵'],
       ['/receivables', 'Accounts Receivable', '📥'],
       ['/payables', 'Accounts Payable', '📤'],
       ['/expenses', 'Daily Expenses', '💸'],

@@ -111,6 +111,21 @@ export const financeApi = {
   costCenters: () => request<Row[]>(`/finance/cost-centers`),
   createCostCenter: (b: Record<string, unknown>) => post('/finance/cost-centers', b) as Promise<Row>,
 };
+// Finance F2 · Module 8 — Cash Management
+export const cashApi = {
+  books: () => request<Row[]>(`/finance/cash/books`),
+  createBook: (b: Record<string, unknown>) => post('/finance/cash/books', b) as Promise<Row>,
+  move: (b: Record<string, unknown>) => post('/finance/cash/movements', b) as Promise<Row>,
+  day: (cashBookId: string, date = '') =>
+    request<Row>(`/finance/cash/day?cashBookId=${cashBookId}${date ? `&date=${date}` : ''}`),
+  lockDay: (b: Record<string, unknown>) => post('/finance/cash/day/lock', b) as Promise<Row>,
+  reopenDay: (b: Record<string, unknown>) => post('/finance/cash/day/reopen', b) as Promise<Row>,
+  openTill: (b: Record<string, unknown>) => post('/finance/cash/till/open', b) as Promise<Row>,
+  closeTill: (id: string, b: Record<string, unknown>) => post(`/finance/cash/till/${id}/close`, b) as Promise<Row>,
+  approveTill: (id: string, b: Record<string, unknown>) => post(`/finance/cash/till/${id}/approve`, b) as Promise<Row>,
+  tills: (branchId = '') => request<Row[]>(`/finance/cash/tills${branchId ? `?branchId=${branchId}` : ''}`),
+  till: (id: string) => request<Row>(`/finance/cash/till/${id}`),
+};
 export const reportsApi = {
   dailySales: () => request<Record<string, unknown>[]>(`/reports/daily-sales`),
   supplierAgeing: () => request<Record<string, unknown>[]>(`/reports/supplier-ageing`),
