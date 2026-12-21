@@ -149,5 +149,38 @@ public class JournalService {
         return saved;
     }
 
+    /**
+     * Shared idempotent GL posting for sub-ledgers (F2 cash / payments / bank).
+     * A source event (e.g. a cash movement) posts AT MOST ONE journal: the
+     * idempotency key is {@code <sourceType>:<sourceId>}. If a journal already
+     * exists for that key, it is returned unchanged (safe to retry). Otherwise a
+     * balanced journal is created, tagged with the branch, and posted via
+     * {@code fin.post_journal} (Dr=Cr + open-period enforced in the DB).
+     *
+     * Built once here and reused by every F2 module so money never posts twice.
+     */
+    @Transactional
+    public Journal postFromSource(UUID companyId, UUID actorId, String sourceType, UUID sourceId,
+                                  String voucherType, java.time.LocalDate postingDate, UUID branchId,
+                                  String narration, List<CreateJournalRequest.Line> lines) {
+        String idem = sourceType + ":" + sourceId;
+        var existing = repository.findByCompanyIdAndIdempotencyKey(companyId, idem);
+        if (existing.isPresent()) return existing.get();   // already posted — no double hit
+
+        java.time.LocalDate date = postingDate != null ? postingDate : java.time.LocalDate.now();
+        CreateJournalRequest req = new CreateJournalRequest(
+                voucherType, date, date, null, narration, sourceType, sourceId, lines);
+        Journal j = create(companyId, actorId, req);
+        j.setIdempotencyKey(idem);
+        j.setBranchId(branchId);
+        em.flush();
+        em.createNativeQuery("select fin.post_journal(:id, :checker)")
+                .setParameter("id", j.getId())
+                .setParameter("checker", actorId)
+                .getSingleResult();
+        em.refresh(j);
+        return j;
+    }
+
     private static BigDecimal nz(BigDecimal v) { return v == null ? BigDecimal.ZERO : v; }
 }

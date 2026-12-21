@@ -13,6 +13,9 @@ public interface JournalRepository extends JpaRepository<Journal, UUID> {
 
     Optional<Journal> findByIdAndCompanyId(UUID id, UUID companyId);
 
+    /** Idempotency guard: a source event posts at most one journal (F2 rule #4). */
+    Optional<Journal> findByCompanyIdAndIdempotencyKey(UUID companyId, String idempotencyKey);
+
     Page<Journal> findByCompanyId(UUID companyId, Pageable pageable);
 
     @Query(value = "select core.next_document_no(:companyId, null, 'JV')", nativeQuery = true)

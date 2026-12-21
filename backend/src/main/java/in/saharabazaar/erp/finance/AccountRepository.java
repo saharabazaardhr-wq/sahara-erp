@@ -9,6 +9,7 @@ import java.util.UUID;
 
 public interface AccountRepository extends JpaRepository<Account, UUID> {
     Optional<Account> findByIdAndCompanyId(UUID id, UUID companyId);
+    Optional<Account> findByCompanyIdAndCode(UUID companyId, String code);
     boolean existsByCompanyIdAndCode(UUID companyId, String code);
     Page<Account> findByCompanyId(UUID companyId, Pageable pageable);
 }

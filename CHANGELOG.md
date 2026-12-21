@@ -6,6 +6,28 @@ Versioning: MAJOR.MINOR.PATCH — batched, build only on go-ahead, **not live**.
 
 ---
 
+## [Unreleased] v1.6.0-f2 — branch `feature/finance-f2` · **NOT deployed**
+Finance **Phase F2 (Banking & Cash)** — built module-by-module on the branch, CI-tested, no production deploy (F2 rule #8). Build order 8 → 9 → 11 → 10 → 12 → 13.
+
+### Module 8 — Cash Management  (in progress)
+Backend
+- **Idempotent GL posting helper** `JournalService.postFromSource(...)`: every sub-ledger money event posts at most one journal (key `CASH_TXN:<id>`), via `fin.post_journal` (Dr=Cr + open-period enforced). Reused by all F2 modules.
+- **`branch_id` on `fin.journal`** (nullable, additive; F1 journals stay null) — multi-branch dimension.
+- **Cash books** (`fin.cash_book`): MAIN / PETTY / TILL per branch, each mapped to a GL cash ledger. `GET/POST /finance/cash/books`.
+- **Cash movements** (`fin.cash_txn`): SALE, PAYOUT, DEPOSIT_TO_BANK, TRANSFER (book↔book mirror row), PETTY_EXPENSE/TOPUP, OPENING_FLOAT, SHORT_EXCESS, ADJUSTMENT — each posts a 2-line GL entry. `POST /finance/cash/movements`.
+- **Daily cash book** (`fin.cash_day`): opening carried from prior day's closing, net-on-date closing, **day lock / reopen** blocks back-dated posting. `GET /finance/cash/day`, `POST /finance/cash/day/lock|reopen`.
+- **POS till sessions** (`fin.till_session` + `fin.till_denomination`): open float → cash sales → **denomination count** → expected vs counted → **short/excess** → **supervisor approval**; approval books short/excess to GL. `POST /finance/cash/till/open|{id}/close|{id}/approve`, `GET /finance/cash/till/{id}`, `/tills`.
+- Migration **V027__finance_f2_cash.sql**.
+- RBAC: read=`finance.read`, write=`finance.write`, approve/lock=`finance.post`.
+
+Tests
+- `CashServiceLogicTest` (JUnit, pure): direction mapping, denomination counting, expected/short-excess, GL line orientation — green in CI.
+- ⏳ DB-backed integration test (idempotency + period-lock via Testcontainers) and Playwright e2e: **not yet built** — see `docs/finance/F2-status.md`.
+
+Requires a `CASH-SHORT-EXCESS` ledger seeded in the Chart of Accounts (till short/excess posting).
+
+---
+
 ## v1.5.0 — 2026-12-21  (Finance F1 complete — Ledger Core & Masters)
 All 7 points of Phase F1 finished.
 

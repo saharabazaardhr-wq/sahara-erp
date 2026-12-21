@@ -62,6 +62,10 @@ public class Journal extends BaseEntity {
     @Column(name = "idempotency_key")
     private String idempotencyKey;
 
+    /** Branch (core.store) this voucher belongs to. Null for company-level / F1 vouchers. */
+    @Column(name = "branch_id")
+    private UUID branchId;
+
     @OneToMany(mappedBy = "journal", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<JournalLine> lines = new ArrayList<>();
 
