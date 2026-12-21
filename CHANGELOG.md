@@ -6,6 +6,22 @@ Versioning: MAJOR.MINOR.PATCH — batched, build only on go-ahead, **not live**.
 
 ---
 
+## v1.4.0 — 2026-12-21  (HRMS polish + zero-touch deploy pipeline)
+Deploy now runs through GHCR images + Hostinger Docker Manager — no VPS/SSH access needed. Plus HRMS gap-fills.
+
+Infra
+- Code in private GitHub repo `saharabazaardhr-wq/sahara-erp`; GitHub Actions builds backend/web-admin/web-portal/caddy images to GHCR on push; VPS runs image-based compose; deploys applied via Hostinger connector. Real JWT secret now injected (was the insecure default) — one-time re-login for everyone.
+
+HRMS
+- **Letter Generator**: added an Employee picker that auto-fills name & designation (no manual typing).
+- **HR MIS Reports**: added CSV export of the live snapshot.
+- **HR Dashboard**: added a today's-attendance bar chart (present/late/on-leave/absent).
+
+Notes
+- `next build` passes. Migration V026 (finance registers) is live on the server.
+
+---
+
 ## v1.3.2 — 2026-12-21  (Theme polish — Emerald + Gold, refined)
 Kept the brand palette (deep green + gold), refined the whole look.
 

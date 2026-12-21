@@ -1,6 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { EmployeePicker, getEmployeeMap } from '@/components/Pickers';
+import type { Row } from '@/lib/api';
 
 const COMPANY = 'Sahara Bazaar India Pvt. Ltd.';
 const ADDRESS = 'Sonha Road, Near Sahara Fitness, Dharuhera, Rewari, Haryana';
@@ -28,7 +30,21 @@ function body(t: LetterType, f: Record<string, string>): string {
 export default function LettersPage() {
   const [type, setType] = useState<LetterType>('OFFER');
   const [f, setF] = useState<Record<string, string>>({ date: new Date().toISOString().slice(0, 10) });
+  const [empId, setEmpId] = useState('');
+  const [empMap, setEmpMap] = useState<Map<string, Row>>(new Map());
   const set = (k: string, v: string) => setF((p) => ({ ...p, [k]: v }));
+
+  useEffect(() => { getEmployeeMap().then(setEmpMap).catch(() => {}); }, []);
+
+  function pickEmployee(id: string) {
+    setEmpId(id);
+    const e = empMap.get(id);
+    if (e) setF((p) => ({
+      ...p,
+      name: String(e.fullName ?? p.name ?? ''),
+      designation: String(e.designation ?? p.designation ?? ''),
+    }));
+  }
 
   return (
     <>
@@ -43,6 +59,9 @@ export default function LettersPage() {
             <option value="EXPERIENCE">Experience certificate</option>
           </select>
           <input placeholder="Date" type="date" value={f.date || ''} onChange={(e) => set('date', e.target.value)} />
+        </div>
+        <div style={{ marginBottom: 10 }}>
+          <EmployeePicker value={empId} onChange={pickEmployee} placeholder="Pick employee (auto-fills name & designation)" />
         </div>
         <div className="row">
           <input placeholder="Employee name" value={f.name || ''} onChange={(e) => set('name', e.target.value)} />

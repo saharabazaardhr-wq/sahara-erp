@@ -37,6 +37,32 @@ export default function HrDashboardPage() {
           </div>
         ))}
       </div>
+      {s && (() => {
+        const bars: { label: string; val: number; color: string }[] = [
+          { label: 'Present', val: Number(s.presentToday ?? 0), color: '#1a7f37' },
+          { label: 'Late', val: Number(s.lateToday ?? 0), color: '#9a6700' },
+          { label: 'On leave', val: Number(s.onLeaveToday ?? 0), color: '#0969da' },
+          { label: 'Absent', val: Number(s.absentToday ?? 0), color: '#cf222e' },
+        ];
+        const max = Math.max(1, ...bars.map((b) => b.val));
+        return (
+          <div className="card" style={{ marginTop: 14 }}>
+            <strong>Today&apos;s attendance</strong>
+            <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {bars.map((b) => (
+                <div key={b.label} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <span style={{ width: 80, fontSize: 13, color: 'var(--mut)' }}>{b.label}</span>
+                  <div style={{ flex: 1, background: '#eef2ee', borderRadius: 6, height: 22, overflow: 'hidden' }}>
+                    <div style={{ width: `${(b.val / max) * 100}%`, background: b.color, height: '100%', borderRadius: 6, minWidth: b.val ? 24 : 0, transition: 'width .3s' }} />
+                  </div>
+                  <span style={{ width: 36, textAlign: 'right', fontWeight: 700 }}>{b.val}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
+
       <div className="card" style={{ marginTop: 14 }}>
         <p style={{ color: 'var(--mut)', margin: 0, fontSize: 13 }}>
           Counts are live across all branches. Attendance figures are for today; mark attendance to see them move.
