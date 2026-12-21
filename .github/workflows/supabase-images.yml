@@ -1,0 +1,46 @@
+name: Build Supabase images (GHCR)
+
+# Self-hosted Supabase for the Control Center. Builds only when deploy/supabase/** changes
+# (not on ordinary ERP pushes), or manually.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'deploy/supabase/**'
+      - '.github/workflows/supabase-images.yml'
+  workflow_dispatch: {}
+
+env:
+  OWNER: saharabazaardhr-wq
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - name: sahara-sb-db
+            dockerfile: deploy/supabase/images/db.Dockerfile
+          - name: sahara-sb-envoy
+            dockerfile: deploy/supabase/images/envoy.Dockerfile
+          - name: sahara-sb-realtime
+            dockerfile: deploy/supabase/images/realtime.Dockerfile
+          - name: sahara-sb-functions
+            dockerfile: deploy/supabase/images/functions.Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: deploy/supabase
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ghcr.io/${{ env.OWNER }}/${{ matrix.name }}:latest
