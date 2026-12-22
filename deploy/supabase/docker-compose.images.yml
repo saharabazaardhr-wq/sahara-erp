@@ -231,6 +231,10 @@ services:
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       SUPABASE_DB_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
       VERIFY_JWT: "false"
+      # Edge function secrets (migrated from cloud Vault / edge secrets).
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      SENT_API_KEY: ${SENT_API_KEY}
+      ERP_API_KEY: ${ERP_API_KEY}
     command: ["start", "--main-service", "/home/deno/functions/main"]
 
   api-gw:
