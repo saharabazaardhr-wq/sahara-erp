@@ -242,6 +242,7 @@ services:
         aliases:
           - envoy
           - kong
+      sahara_default: {}
     dns_opt:
       - ndots:1
     dns_search: .
@@ -265,3 +266,10 @@ volumes:
   db-config:
   storage-data:
   deno-cache:
+
+networks:
+  default:
+  # The ERP ('sahara') project's network — lets its Caddy reach supabase-envoy for sb.saharabazaar.co.in.
+  sahara_default:
+    external: true
+    name: sahara_default

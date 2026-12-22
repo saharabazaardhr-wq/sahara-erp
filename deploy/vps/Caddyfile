@@ -19,6 +19,12 @@ order.saharabazaar.co.in {
 	reverse_proxy web-portal:80
 }
 
+# Self-hosted Supabase API (Control Center) — gateway runs in the 'supabase' stack,
+# reachable because supabase-envoy is also attached to the sahara network.
+sb.saharabazaar.co.in {
+	reverse_proxy supabase-envoy:8000
+}
+
 # --- Future businesses go on the SAME server as new blocks, e.g.:
 # pg.saharabazaar.co.in     { reverse_proxy web-pg:80 }
 # hotel.saharabazaar.co.in  { reverse_proxy web-hotel:80 }
