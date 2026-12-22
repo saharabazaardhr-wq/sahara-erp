@@ -1,0 +1,25 @@
+name: cc
+
+# Control Center app server. On the supabase network (to pull app files from api-gw)
+# and the sahara network (so the ERP Caddy can reach it for erp.saharabazaar.co.in).
+services:
+  cc:
+    container_name: sahara-cc
+    image: ghcr.io/saharabazaardhr-wq/sahara-cc:latest
+    restart: unless-stopped
+    networks: [supabase_default, sahara_default]
+    environment:
+      DL_URL: ${DL_URL}
+      SERVICE: ${SERVICE}
+      ANON: ${ANON}
+      OLD_KEY: ${OLD_KEY}
+      PUBLIC_URL: ${PUBLIC_URL}
+      ICON_SRC: ${ICON_SRC}
+
+networks:
+  supabase_default:
+    external: true
+    name: supabase_default
+  sahara_default:
+    external: true
+    name: sahara_default

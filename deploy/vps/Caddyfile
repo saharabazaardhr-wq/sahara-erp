@@ -25,6 +25,11 @@ sb.saharabazaar.co.in {
 	reverse_proxy supabase-envoy:8000
 }
 
+# Control Center app (self-hosted, moved off Vercel) — cc container on the sahara network.
+erp.saharabazaar.co.in {
+	reverse_proxy sahara-cc:80
+}
+
 # --- Future businesses go on the SAME server as new blocks, e.g.:
 # pg.saharabazaar.co.in     { reverse_proxy web-pg:80 }
 # hotel.saharabazaar.co.in  { reverse_proxy web-hotel:80 }
