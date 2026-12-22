@@ -2,6 +2,8 @@
 set -e
 H=/usr/share/nginx/html
 mkdir -p "$H"
+# Start clean so files removed from the DB (deleted modules) don't linger on restart.
+rm -rf "$H"/* 2>/dev/null || true
 
 echo "[cc] fetching app files from $DL_URL ..."
 curl -sS --fail --max-time 60 -X POST "$DL_URL" \
